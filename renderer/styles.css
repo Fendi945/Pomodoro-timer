@@ -1,0 +1,376 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: transparent;
+  overflow: hidden;
+  height: 100vh;
+  user-select: none;
+}
+
+/* 圆角窗口蒙版 - 暗橙主题 */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #0a0a12 0%, #120c08 40%, #1a0e04 100%);
+  z-index: -1;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 137, 1, 0.1);
+}
+
+/* 拖拽区域 */
+.drag-region {
+  -webkit-app-region: drag;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px 8px;
+  cursor: move;
+  border-bottom: 1px solid rgba(255, 137, 1, 0.06);
+}
+
+.app-title {
+  color: rgba(255, 242, 223, 0.85);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.window-controls {
+  -webkit-app-region: no-drag;
+  display: flex;
+  gap: 6px;
+}
+
+.control-btn {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 14px;
+  cursor: pointer;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.control-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.control-btn.close:hover {
+  background: rgba(255, 59, 48, 0.8);
+  color: white;
+}
+
+/* 计时器 */
+.timer-container {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 4px;
+}
+
+.progress-ring {
+  position: relative;
+  width: 200px;
+  height: 200px;
+}
+
+.progress-ring svg {
+  transform: rotate(-90deg);
+  width: 200px;
+  height: 200px;
+}
+
+.progress-bg {
+  fill: none;
+  stroke: rgba(255, 137, 1, 0.08);
+  stroke-width: 4;
+}
+
+.progress-bar {
+  fill: none;
+  stroke: #FF8901;
+  stroke-width: 4;
+  stroke-dasharray: 553;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.3s ease;
+  filter: drop-shadow(0 0 8px rgba(255, 137, 1, 0.4));
+}
+
+/* 专注模式 - 亮橙 */
+body.focus-mode .progress-bar {
+  stroke: #FF8901;
+  filter: drop-shadow(0 0 10px rgba(255, 137, 1, 0.5));
+}
+
+/* 短休模式 - 暖橙 */
+body.shortbreak-mode .progress-bar {
+  stroke: #F28506;
+  filter: drop-shadow(0 0 8px rgba(242, 133, 6, 0.4));
+}
+
+/* 长休模式 - 琥珀橙 */
+body.longbreak-mode .progress-bar {
+  stroke: #DC7828;
+  filter: drop-shadow(0 0 8px rgba(220, 120, 40, 0.4));
+}
+
+.timer-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.phase-label {
+  color: rgba(255, 242, 223, 0.5);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.time-display {
+  color: #FFF2DF;
+  font-size: 52px;
+  font-weight: 300;
+  letter-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  margin: 2px 0;
+}
+
+.pomodoro-count {
+  color: rgba(255, 242, 223, 0.35);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* 控制按钮 */
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 0;
+}
+
+.btn {
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 20px;
+  transition: all 0.2s ease;
+  letter-spacing: 0.3px;
+}
+
+.btn-start {
+  background: linear-gradient(135deg, #FF8901, #E07700);
+  color: #FFF2DF;
+  min-width: 100px;
+  box-shadow: 0 4px 15px rgba(255, 137, 1, 0.3);
+}
+
+.btn-start:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(255, 137, 1, 0.45);
+}
+
+body.shortbreak-mode .btn-start {
+  background: linear-gradient(135deg, #F28506, #D97500);
+  box-shadow: 0 4px 15px rgba(242, 133, 6, 0.3);
+}
+
+body.shortbreak-mode .btn-start:hover {
+  box-shadow: 0 6px 20px rgba(242, 133, 6, 0.45);
+}
+
+body.longbreak-mode .btn-start {
+  background: linear-gradient(135deg, #DC7828, #C46A20);
+  box-shadow: 0 4px 15px rgba(220, 120, 40, 0.3);
+}
+
+body.longbreak-mode .btn-start:hover {
+  box-shadow: 0 6px 20px rgba(220, 120, 40, 0.45);
+}
+
+.btn-pause {
+  background: rgba(255, 255, 255, 0.12);
+  color: white;
+  min-width: 100px;
+}
+
+.btn-pause:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.btn-reset {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.btn-reset:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* 模式切换 */
+.mode-switch {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 16px;
+}
+
+.mode-btn {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 7px 8px;
+  transition: all 0.2s ease;
+}
+
+.mode-btn:hover {
+  background: rgba(255, 137, 1, 0.08);
+  color: rgba(255, 242, 223, 0.8);
+}
+
+.mode-btn.active {
+  background: rgba(255, 137, 1, 0.12);
+  border-color: rgba(255, 137, 1, 0.25);
+  color: #FFF2DF;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+body.focus-mode .mode-btn[data-mode="focus"].active {
+  border-color: rgba(255, 137, 1, 0.5);
+  box-shadow: 0 2px 8px rgba(255, 137, 1, 0.2);
+}
+
+body.shortbreak-mode .mode-btn[data-mode="shortBreak"].active {
+  border-color: rgba(242, 133, 6, 0.5);
+  box-shadow: 0 2px 8px rgba(242, 133, 6, 0.2);
+}
+
+body.longbreak-mode .mode-btn[data-mode="longBreak"].active {
+  border-color: rgba(220, 120, 40, 0.5);
+  box-shadow: 0 2px 8px rgba(220, 120, 40, 0.2);
+}
+
+/* 设置区域 */
+.settings {
+  margin: 6px 16px 12px;
+  background: rgba(255, 137, 1, 0.03);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 137, 1, 0.08);
+}
+
+.settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.settings-header:hover {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.settings-header .arrow {
+  transition: transform 0.3s ease;
+  font-size: 10px;
+}
+
+.settings-header .arrow.open {
+  transform: rotate(180deg);
+}
+
+.settings-body {
+  display: none;
+  padding: 0 12px 10px;
+}
+
+.settings-body.open {
+  display: block;
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+}
+
+.setting-row label {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+}
+
+.setting-row input[type="number"] {
+  width: 60px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: white;
+  font-size: 13px;
+  padding: 4px 8px;
+  text-align: center;
+  outline: none;
+}
+
+.setting-row input[type="number"]:focus {
+  border-color: rgba(255, 137, 1, 0.4);
+}
+
+.setting-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #FF8901;
+  cursor: pointer;
+}
+
+.btn-save {
+  width: 100%;
+  background: rgba(255, 137, 1, 0.12);
+  color: #FFF2DF;
+  font-size: 12px;
+  padding: 7px;
+  margin-top: 6px;
+  border-radius: 8px;
+}
+
+.btn-save:hover {
+  background: rgba(255, 137, 1, 0.22);
+}
+
+/* 禁止在输入框内拖动 */
+input {
+  -webkit-app-region: no-drag;
+  user-select: text;
+}

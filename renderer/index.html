@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>番茄钟</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 拖拽区域 -->
+  <div class="drag-region" id="dragRegion">
+    <span class="app-title" id="appTitle">🍅 番茄钟</span>
+    <div class="window-controls">
+      <button class="control-btn minimize" id="minimizeBtn" title="隐藏到托盘">─</button>
+      <button class="control-btn close" id="closeBtn" title="退出">✕</button>
+    </div>
+  </div>
+
+  <!-- 主计时器 -->
+  <div class="timer-container">
+    <div class="progress-ring">
+      <svg viewBox="0 0 200 200">
+        <circle class="progress-bg" cx="100" cy="100" r="88" />
+        <circle class="progress-bar" id="progressBar" cx="100" cy="100" r="88"
+          stroke-linecap="round" />
+      </svg>
+      <div class="timer-content">
+        <div class="phase-label" id="phaseLabel">专注时间</div>
+        <div class="time-display" id="timeDisplay">25:00</div>
+        <div class="pomodoro-count" id="pomodoroCount">第 0 个番茄</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 控制按钮 -->
+  <div class="controls">
+    <button class="btn btn-start" id="startBtn">▶ 开始</button>
+    <button class="btn btn-pause" id="pauseBtn" style="display:none;">⏸ 暂停</button>
+    <button class="btn btn-reset" id="resetBtn">↻ 重置</button>
+  </div>
+
+  <!-- 模式切换 -->
+  <div class="mode-switch">
+    <button class="mode-btn active" data-mode="focus" id="focusMode">🎯 专注</button>
+    <button class="mode-btn" data-mode="shortBreak" id="shortBreakMode">☕ 短休</button>
+    <button class="mode-btn" data-mode="longBreak" id="longBreakMode">🌿 长休</button>
+  </div>
+
+  <!-- 设置区域 -->
+  <div class="settings" id="settingsPanel">
+    <div class="settings-header" id="settingsToggle">
+      <span>⚙️ 设置</span>
+      <span class="arrow" id="settingsArrow">▼</span>
+    </div>
+    <div class="settings-body" id="settingsBody">
+      <div class="setting-row">
+        <label>专注时间（分）</label>
+        <input type="number" id="focusDuration" value="25" min="1" max="120">
+      </div>
+      <div class="setting-row">
+        <label>短休时间（分）</label>
+        <input type="number" id="shortBreakDuration" value="5" min="1" max="30">
+      </div>
+      <div class="setting-row">
+        <label>长休时间（分）</label>
+        <input type="number" id="longBreakDuration" value="15" min="1" max="60">
+      </div>
+      <div class="setting-row">
+        <label>长休间隔（番茄数）</label>
+        <input type="number" id="longBreakInterval" value="4" min="2" max="10">
+      </div>
+      <div class="setting-row checkbox-row">
+        <label>通知声音</label>
+        <input type="checkbox" id="soundEnabled" checked>
+      </div>
+      <button class="btn btn-save" id="saveSettings">保存设置</button>
+    </div>
+  </div>
+
+  <!-- Web Audio 提示音 -->
+  <script>
+    // Pre-create audio context for notification sound
+    let audioCtx = null;
+    function playNotificationSound() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        oscillator.frequency.value = 880;
+        oscillator.type = 'sine';
+        gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.8);
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + 0.8);
+
+        // Second beep
+        setTimeout(() => {
+          const osc2 = audioCtx.createOscillator();
+          const gain2 = audioCtx.createGain();
+          osc2.connect(gain2);
+          gain2.connect(audioCtx.destination);
+          osc2.frequency.value = 1100;
+          osc2.type = 'sine';
+          gain2.gain.setValueAtTime(0.3, audioCtx.currentTime);
+          gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+          osc2.start();
+          osc2.stop(audioCtx.currentTime + 0.5);
+        }, 200);
+      } catch (e) {
+        console.log('Audio not available');
+      }
+    }
+  </script>
+
+  <script src="app.js"></script>
+</body>
+</html>
